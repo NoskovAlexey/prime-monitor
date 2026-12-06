@@ -29,3 +29,22 @@ def get_engine() -> Engine:
         )
 
     return create_engine(dsn)
+
+
+def get_clickhouse_client():
+    """Подключиться к учебному ClickHouse по настройкам CH_* из .env через TLS."""
+    import clickhouse_connect
+
+    load_dotenv(find_dotenv(usecwd=True))
+    required = ("CH_HOST", "CH_PORT", "CH_DATABASE", "CH_USER", "CH_PASSWORD")
+    missing = [name for name in required if not os.environ.get(name)]
+    if missing:
+        raise RuntimeError("Не заполнены настройки ClickHouse: " + ", ".join(missing))
+    return clickhouse_connect.get_client(
+        host=os.environ["CH_HOST"],
+        port=int(os.environ["CH_PORT"]),
+        database=os.environ["CH_DATABASE"],
+        username=os.environ["CH_USER"],
+        password=os.environ["CH_PASSWORD"],
+        secure=True,
+    )
